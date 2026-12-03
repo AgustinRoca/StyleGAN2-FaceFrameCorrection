@@ -4,6 +4,17 @@ implements an API and Webapp to generate random faces using StyleGAN2.
 This particular project aims to find directions in the latent space of the StyleGAN2 network
 to allow morphing of generated faces.
 
+Final project for the Computer Engineering degree at ITBA (2021, second semester), by Agustín Roca and
+Nicolás Britos, supervised by Rodrigo Ramele. The full write-up is in
+[the report](PF__Controlling_Face_s_Frame_generation_in_StyleGAN_s_latent_space_operations.pdf).
+
+**Status:** finished in 2022 and no longer maintained. The setup below targets TensorFlow 1.14 with
+CUDA 10.0 on ITBA's GPU server, so it will need adapting to run elsewhere.
+
+Face alignment uses dlib's 68-point landmark model. `align_face.py` downloads it from
+[dlib.net](http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2) into the working directory
+the first time it runs.
+
 ## Setup
 ### 0. SSH connection
 In order to connect to the server at ITBA, we need to configure a `ProxyJump` as it's private and only
@@ -102,3 +113,8 @@ This will create a SOCKS5 proxy listening on the local port `7070` (`<WEBAPP_POR
 - Open a new tab and go to `localhost:<WEBAPP_PORT>`. You should see the home page if everything is working correctly.
 
 **NOTE**: `0.0.0.0` will redirect the traffic to the SOCKS5 proxy. `localhost` or `127.0.0.1` will connect to the local computer where the browser is running.
+
+## License
+The project's own code is under the [MIT License](LICENSE). `api/src/stylegan2` and `api/dnnlib` are
+NVIDIA's StyleGAN2 code under the [Nvidia Source Code License-NC](api/src/stylegan2/LICENSE.txt),
+which allows non-commercial use only.

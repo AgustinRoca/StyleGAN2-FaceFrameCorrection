@@ -25,8 +25,24 @@ import scipy.ndimage
 import dlib
 
 
-# download model from: http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2
-predictor = dlib.shape_predictor('./shape_predictor_68_face_landmarks.dat')
+PREDICTOR_PATH = './shape_predictor_68_face_landmarks.dat'
+PREDICTOR_URL = 'http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2'
+
+
+def load_predictor(path=PREDICTOR_PATH):
+    """Load dlib's 68-landmark model, downloading it on first use."""
+    if not os.path.exists(path):
+        import bz2
+        import urllib.request
+        print('Downloading ' + PREDICTOR_URL)
+        with urllib.request.urlopen(PREDICTOR_URL) as response:
+            data = bz2.decompress(response.read())
+        with open(path, 'wb') as f:
+            f.write(data)
+    return dlib.shape_predictor(path)
+
+
+predictor = load_predictor()
 
 def get_landmark(img):
     """get landmark with dlib
