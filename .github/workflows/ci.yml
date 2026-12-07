@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 16  # the lockfile's @achrinza/node-ipc 9.2.2 accepts Node 8-17
           cache: yarn
           cache-dependency-path: webapp/yarn.lock
       - run: yarn install --frozen-lockfile
