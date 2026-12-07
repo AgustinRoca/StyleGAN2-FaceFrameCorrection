@@ -4,8 +4,8 @@ from pathlib import Path
 import io
 from src.face_frame import face_frame_correction
 
-home_path = str(Path.home())
-sys.path.insert(0, home_path + "/api/src/stylegan2")
+# StyleGAN2's training and metrics modules import each other as top-level modules
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'stylegan2'))
 
 import dnnlib
 from src.stylegan2 import pretrained_networks
@@ -27,7 +27,7 @@ class Generator:
         self.fps = 20
         self.result_size = 640
         self.network_pkl = network_pkl
-        self.latent_vectors = self.get_control_latent_vectors('src/generator/stylegan2directions')
+        self.latent_vectors = self.get_control_latent_vectors(Path(__file__).resolve().parent / 'stylegan2directions')
 
         self.Gs, self.noise_vars, self.Gs_kwargs = self.load_model()
 
@@ -237,12 +237,11 @@ class Generator:
         return all_final_latents[0]
 
     def generate_transition(self, z1, z2, num_interps=50):
-        step_size = 1.0/num_interps
-    
         all_imgs = []
         all_zs = []
         
-        amounts = np.arange(0, 1, step_size)
+        # From z1 (alpha 0) to z2 (alpha 1), both included
+        amounts = np.linspace(0, 1, num_interps)
         
         for alpha in tqdm(amounts):
             interpolated_latent_code = self.linear_interpolate(z2, z1, alpha)

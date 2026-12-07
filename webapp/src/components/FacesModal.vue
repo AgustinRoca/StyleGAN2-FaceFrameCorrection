@@ -35,7 +35,7 @@
           </v-container>
         </v-card-text>
         <v-card-actions>
-          <v-btn color="primary" @click="save">Save this image</v-btn>
+          <v-btn color="primary" :disabled="!zs || !zs[img_index]" @click="save">Save this image</v-btn>
           <v-spacer></v-spacer>
           <v-btn color="primary" @click="closeModal">Close Dialog</v-btn>
         </v-card-actions>
@@ -46,6 +46,7 @@
 
 <script>
 import axios from 'axios'
+import { API_URL, errorMessage } from '../api'
 export default {
     props: ['showModal', 'imgs_bytes', 'zs'],
     data() {
@@ -69,7 +70,7 @@ export default {
             let formData = new FormData();
             formData.append('z', this.zs[this.img_index])
             axios({
-                url: 'https://pf-2021-generadorcaras.it.itba.edu.ar/api/save',
+                url: API_URL + '/save',
                 method: 'post',
                 data: formData,
                 headers: { "Content-Type": "multipart/form-data" },
@@ -77,7 +78,7 @@ export default {
                 console.log(response)
                 alert('Image saved with ID: ' + response.data.id)
             }).catch((e) => {
-                alert('Error')
+                alert(errorMessage(e))
                 console.log(e)
             })
             

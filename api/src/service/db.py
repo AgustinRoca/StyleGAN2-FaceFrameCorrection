@@ -37,20 +37,28 @@ class GeneratorZsDb:
     
 
     def insert_z(self, z:np.ndarray):
+        """Saves z and returns its id. If z is already saved, returns the id it has."""
         self.connection = sqlite3.connect(self.db_filename, detect_types=sqlite3.PARSE_DECLTYPES)
 
-        self.connection.cursor().execute(
-            "INSERT INTO ZS (Z) VALUES(?)",
+        cursor = self.connection.cursor()
+        cursor.execute(
+            "INSERT OR IGNORE INTO ZS (Z) VALUES(?)",
             (z,))
 
         self.connection.commit()
+
+        if cursor.rowcount == 1:
+            return cursor.lastrowid
+        cursor.execute('SELECT ID FROM ZS WHERE Z = ?', (z,))
+        return cursor.fetchone()[0]
 
     def fetch_z_by_id(self, id: int):
         cursor = self.connection.cursor()
 
         cursor.execute('SELECT Z FROM ZS WHERE ID == ?', (id,))
 
-        return cursor.fetchone()[0]
+        row = cursor.fetchone()
+        return row[0] if row is not None else None
 
     def fetch_all(self):
         cursor = self.connection.cursor()

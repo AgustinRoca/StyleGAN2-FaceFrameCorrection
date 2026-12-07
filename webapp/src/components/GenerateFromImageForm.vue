@@ -43,11 +43,11 @@
 
 <script>
     import axios from 'axios'
+    import { API_URL, errorMessage } from '../api'
     export default {
         data: () => ({
             image: [],
             url: null,
-            refCount: 0,
             isLoading: false,
             valid: false,
         }),
@@ -58,33 +58,23 @@
                 reader.readAsDataURL(this.image[0]);
                 reader.onload = () => {
                     formData.append('file', reader.result)
+                    this.isLoading = true
                     axios({
-                        url: 'https://pf-2021-generadorcaras.it.itba.edu.ar/api/latentspace',
+                        url: API_URL + '/latentspace',
                         method: 'post',
                         data: formData,
                         headers: { "Content-Type": "multipart/form-data" },
                     }).then((response) => {
                         this.$emit('generated', response.data.imgs_bytes, response.data.zs)
                     }).catch((e) => {
-                        if(e.response == undefined){
-                            alert('Error')
-                        } else {
-                            alert(e.response.data.message)
-                        }
+                        alert(errorMessage(e))
+                    }).finally(() => {
+                        this.isLoading = false
                     })
                 };
                 reader.onerror = function (error) {
                     console.log('Error: ', error);
                 };
-            },
-            setLoading(isLoading) {
-                if (isLoading) {
-                    this.refCount++;
-                    this.isLoading = true;
-                } else if (this.refCount > 0) {
-                    this.refCount--;
-                    this.isLoading = (this.refCount > 0);
-                }
             },
             preview_image() {
                 if(this.image.length === 0) {
@@ -93,23 +83,6 @@
                 }
                 this.url= URL.createObjectURL(this.image[0]);
             },
-        },
-        created() {
-            axios.interceptors.request.use((config) => {
-                this.setLoading(true);
-                return config;
-            }, (error) => {
-                this.setLoading(false);
-                return Promise.reject(error);
-            });
-
-            axios.interceptors.response.use((response) => {
-                this.setLoading(false);
-                return response;
-            }, (error) => {
-                this.setLoading(false);
-                return Promise.reject(error);
-            });
         },
     }
 </script>

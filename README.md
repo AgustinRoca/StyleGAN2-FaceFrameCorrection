@@ -12,7 +12,7 @@ Nicolás Britos, supervised by Rodrigo Ramele. The full write-up is in
 CUDA 10.0 on ITBA's GPU server, so it will need adapting to run elsewhere.
 
 Face alignment uses dlib's 68-point landmark model. `align_face.py` downloads it from
-[dlib.net](http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2) into the working directory
+[dlib.net](https://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2) into the working directory
 the first time it runs.
 
 ## Setup
@@ -107,12 +107,21 @@ ssh -ND7070 quadro
 ```
 
 This will create a SOCKS5 proxy listening on the local port `7070` (`<WEBAPP_PORT>`from now on).
+The webapp calls the API at `http://localhost:5000`; through the proxy, build or serve it with
+`VUE_APP_API_URL=http://0.0.0.0:<API_PORT>` (see [the webapp's README](./webapp/README.md#api-address)).
 
 - Fire up Firefox and configure it to redirect traffic to this proxy. 
 - Open a new tab and go to `0.0.0.0:<API_PORT>/hello`. You should see a response from the API if everything is working correctly.
 - Open a new tab and go to `localhost:<WEBAPP_PORT>`. You should see the home page if everything is working correctly.
 
 **NOTE**: `0.0.0.0` will redirect the traffic to the SOCKS5 proxy. `localhost` or `127.0.0.1` will connect to the local computer where the browser is running.
+
+## Credits
+- `align_face.py` (in `api/src/generator` and `experiments`): FFHQ face alignment, adapted by
+  [lzhbrian](https://lzhbrian.me) from NVIDIA's [ffhq-dataset](https://github.com/NVlabs/ffhq-dataset) code.
+- The face segmentation network (`nets/`, `weights/` and `checkpoints/model.pt`, in `api/src` and `experiments`)
+  and `experiments/dataset.py`: from [kampta/face-seg](https://github.com/kampta/face-seg), cited in the report.
+  That repository has no license.
 
 ## License
 The project's own code is under the [MIT License](LICENSE). `api/src/stylegan2` and `api/dnnlib` are

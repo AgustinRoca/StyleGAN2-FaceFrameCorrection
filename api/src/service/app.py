@@ -4,7 +4,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import numpy as np
 
-from src.service.service import GeneratorService
+from src.service.service import GeneratorService, FaceNotFound
 
 app = Flask(__name__)
 app.config['JSONIFY_PRETTYPRINT_REGULAR'] = False
@@ -19,6 +19,10 @@ def make_error(status_code, message):
     })
     response.status_code = status_code
     return response
+
+@app.errorhandler(FaceNotFound)
+def face_not_found(e):
+    return make_error(404, str(e))
 
 @app.route('/hello')
 def home():
@@ -67,8 +71,13 @@ def image_to_latent_space():
 def save_latent_code():
     z = request.form['z']
     z = z.split(',')
-    z = [float(num) for num in z]
+    try:
+        z = [float(num) for num in z]
+    except ValueError:
+        return make_error(400, 'z must be a list of numbers')
     z = np.array(z)
+    if z.size != 18 * 512:
+        return make_error(400, 'z must have 18x512 numbers')
     z = z.reshape((1,18,512))
     id = service.save_image(z)
     jsonData = {'id': id}

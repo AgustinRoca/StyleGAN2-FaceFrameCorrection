@@ -17,6 +17,7 @@ requirements:
 import numpy as np
 import PIL
 import PIL.Image
+import PIL.ImageOps
 import sys
 import os
 import glob
@@ -26,7 +27,7 @@ import dlib
 
 
 PREDICTOR_PATH = './shape_predictor_68_face_landmarks.dat'
-PREDICTOR_URL = 'http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2'
+PREDICTOR_URL = 'https://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2'
 
 
 def load_predictor(path=PREDICTOR_PATH):
@@ -42,7 +43,15 @@ def load_predictor(path=PREDICTOR_PATH):
     return dlib.shape_predictor(path)
 
 
-predictor = load_predictor()
+_predictor = None
+
+
+def get_predictor():
+    """dlib's landmark model, loaded the first time a face is found."""
+    global _predictor
+    if _predictor is None:
+        _predictor = load_predictor()
+    return _predictor
 
 def get_landmark(img):
     """get landmark with dlib
@@ -61,7 +70,7 @@ def get_landmark(img):
         print("Detection {}: Left: {} Top: {} Right: {} Bottom: {}".format(
             k, d.left(), d.top(), d.right(), d.bottom()))
         # Get the landmarks/parts for the face in box d.
-        shape = predictor(img, d)
+        shape = get_predictor()(img, d)
         print("Part 0: {}, Part 1: {} ...".format(shape.part(0), shape.part(1)))
 
     t = list(shape.parts())
@@ -78,6 +87,8 @@ def align_face(img):
     :param img: PIL Image
     :return: PIL Image
     """
+    # dlib takes 8-bit RGB, and phone photos store their rotation in EXIF
+    img = PIL.ImageOps.exif_transpose(img).convert('RGB')
     np_img = np.array(img)
     lm = get_landmark(np_img)
     if lm is None:

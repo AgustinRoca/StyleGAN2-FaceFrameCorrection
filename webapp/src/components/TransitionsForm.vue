@@ -55,9 +55,9 @@
 
 <script>
     import axios from 'axios'
+    import { API_URL, errorMessage } from '../api'
     export default {
         data: () => ({
-        refCount: 0,
         isLoading: false,
         valid: false,
         amount: '',
@@ -65,7 +65,7 @@
         id2: '',
         amountRules: [
             v => !!v || 'Amount is required',
-            v => Number.isInteger(v) > 0 || 'Amount must be an integer',
+            v => Number.isInteger(Number(v)) || 'Amount must be an integer',
             v => Number(v) > 0 || 'Amount must be a positive integer',
         ],
         }),
@@ -75,8 +75,9 @@
                 formData.append('id1', this.id1)
                 formData.append('id2', this.id2)
                 formData.append('amount', this.amount)
+                this.isLoading = true
                 axios({
-                    url: 'https://pf-2021-generadorcaras.it.itba.edu.ar/api/transition',
+                    url: API_URL + '/transition',
                     method: 'post',
                     data: formData,
                     headers: { "Content-Type": "multipart/form-data" },
@@ -84,36 +85,12 @@
                     console.log(response)
                     this.$emit('generated', response.data.imgs_bytes, response.data.zs)
                 }).catch((e) => {
-                    alert('Error')
+                    alert(errorMessage(e))
                     console.log(e)
+                }).finally(() => {
+                    this.isLoading = false
                 })
-            },
-            setLoading(isLoading) {
-                if (isLoading) {
-                    this.refCount++;
-                    this.isLoading = true;
-                } else if (this.refCount > 0) {
-                    this.refCount--;
-                    this.isLoading = (this.refCount > 0);
-                }
             }
-        },
-        created() {
-            axios.interceptors.request.use((config) => {
-                this.setLoading(true);
-                return config;
-            }, (error) => {
-                this.setLoading(false);
-                return Promise.reject(error);
-            });
-
-            axios.interceptors.response.use((response) => {
-                this.setLoading(false);
-                return response;
-            }, (error) => {
-                this.setLoading(false);
-                return Promise.reject(error);
-            });
         }
     }
 </script>

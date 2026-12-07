@@ -1,5 +1,3 @@
-from cProfile import label
-from turtle import color
 import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np

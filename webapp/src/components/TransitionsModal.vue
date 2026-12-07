@@ -39,6 +39,7 @@
 
 <script>
 import axios from 'axios'
+import { API_URL, errorMessage } from '../api'
 export default {
     props: ['showModal', 'imgs_bytes', 'zs'],
     data() {
@@ -58,7 +59,7 @@ export default {
             let formData = new FormData();
             formData.append('z', this.zs[this.img_index - 1])
             axios({
-                url: 'https://pf-2021-generadorcaras.it.itba.edu.ar/api/save',
+                url: API_URL + '/save',
                 method: 'post',
                 data: formData,
                 headers: { "Content-Type": "multipart/form-data" },
@@ -66,7 +67,7 @@ export default {
                 console.log(response)
                 alert('Image saved with ID: ' + response.data.id)
             }).catch((e) => {
-                alert('Error')
+                alert(errorMessage(e))
                 console.log(e)
             })
             
